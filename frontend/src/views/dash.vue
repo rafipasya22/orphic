@@ -386,11 +386,21 @@ onMounted(async () => {
   isDashActive.value = true;
   isHistoryActive.value = false;
   isHelpActive.value = false;
+
   const user = authStore.user;
 
-  const res = await axios.get(`${API_URL}/api/profile/${user.id}`);
+  if (!user?.id) {
+    console.warn('No authenticated user found.');
+    router.replace('/');
+    return;
+  }
 
-  profile.value = res.data;
+  try {
+    const res = await axios.get(`${API_URL}/api/profile/${user.id}`);
+    profile.value = res.data;
+  } catch (error) {
+    console.error('Failed to load profile:', error);
+  }
 
   interval = setInterval(() => {
     dots.value = dots.value.length >= 5 ? '.' : dots.value + '.';
