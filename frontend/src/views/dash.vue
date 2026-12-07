@@ -350,38 +350,44 @@ const hasilPreds = computed(() => {
 });
 
 const handleAudioUpload = async (file: File) => {
-  const user = authStore.user;
   predLoading.value = true;
-  const formData = new FormData();
 
+  const formData = new FormData();
   formData.append('file', file);
 
-  formData.append('userId', user.id);
-
   try {
+    const token = authStore.accessToken;
+
+    if (!token) {
+      throw new Error('Authentication token is missing. Please log in again.');
+    }
+
     const res = await fetch(`${API_URL}/predict`, {
       method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
       body: formData,
     });
 
     const data = await res.json();
 
-    const historyId = data.history_id;
     if (!res.ok) {
       throw new Error(data.detail || data.error || 'Prediction failed');
     }
-    
+
     if (!data.history_id) {
       throw new Error('Prediction succeeded, but history was not saved.');
     }
-    router.push(`/dash/predictions/${historyId}`);
+
+    router.push(`/dash/predictions/${data.history_id}`);
   } catch (err) {
-    console.error(err);
+    console.error('Prediction error:', err);
   } finally {
     predLoading.value = false;
   }
 };
-
+   
 onMounted(async () => {
   isDashActive.value = true;
   isHistoryActive.value = false;
