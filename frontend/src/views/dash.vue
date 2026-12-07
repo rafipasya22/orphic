@@ -275,6 +275,9 @@ const uploadLagu = async () => {
   try {
     const res = await fetch(`${API_URL}/predict`, {
       method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
       body: formData,
     });
 
