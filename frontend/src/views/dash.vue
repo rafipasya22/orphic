@@ -270,7 +270,6 @@ const uploadLagu = async () => {
 
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('userId', user.id);
 
   try {
     const res = await fetch(`${API_URL}/predict`, {
