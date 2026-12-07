@@ -368,7 +368,13 @@ const handleAudioUpload = async (file: File) => {
     const data = await res.json();
 
     const historyId = data.history_id;
-
+    if (!res.ok) {
+      throw new Error(data.detail || data.error || 'Prediction failed');
+    }
+    
+    if (!data.history_id) {
+      throw new Error('Prediction succeeded, but history was not saved.');
+    }
     router.push(`/dash/predictions/${historyId}`);
   } catch (err) {
     console.error(err);
